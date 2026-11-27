@@ -30,12 +30,11 @@
                     <th>Giờ ra đề xuất</th>
                     <th>Trạng thái</th>
                     <th>Gửi lúc</th>
-                    <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 {% for correction in page_obj %}
-                <tr>
+                <tr data-href="{% url 'attendance:correction_detail' correction.pk %}">
                     <td>
                         <div class="cell-person">
                             <span class="cell-avatar">{{ correction.employee.full_name|slice:':1' }}</span>
@@ -50,13 +49,10 @@
                     <td>{{ correction.proposed_check_out|date:"H:i" }}</td>
                     <td><span class="status-badge status-{{ correction.state }}"><i class="bi bi-circle-fill"></i>{{ correction.get_state_display }}</span></td>
                     <td class="text-muted small">{{ correction.created_at|date:"d/m/Y H:i" }}</td>
-                    <td class="text-end">
-                        <a href="{% url 'attendance:correction_detail' correction.pk %}" class="btn btn-sm btn-light border"><i class="bi bi-eye me-1"></i>Xem</a>
-                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7">
+                    <td colspan="6">
                         <div class="empty-block">
                             <i class="bi bi-inbox"></i>
                             <strong>Không có yêu cầu nào</strong>
