@@ -2,6 +2,10 @@ Django==6.0.3
 PyMySQL==1.2.0
 python-dotenv==1.1.1
 xhtml2pdf==0.2.19
-openpyxl
+openpyxl==3.1.5
 Pillow==11.2.1
-onnxruntime
+numpy==2.2.3
+opencv-python-headless==4.11.0.86
+onnxruntime==1.31.1
+pypdf==6.18.1
+tzdata==2025.1
