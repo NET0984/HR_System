@@ -79,6 +79,7 @@
                 <i class="bi bi-lightning-charge-fill heading-icon"></i>
             </div>
             <div class="quick-actions">
+                {% if employee %}
                 <a class="quick-action" href="{% url 'attendance:my' %}">
                     <span class="quick-action-icon bg-blue"><i class="bi bi-clock-history"></i></span>
                     <span><strong>Chấm công</strong><small>Check-in hoặc check-out hôm nay</small></span>
@@ -89,10 +90,23 @@
                     <span><strong>Gửi đơn nghỉ phép</strong><small>Đăng ký và theo dõi trạng thái đơn</small></span>
                     <i class="bi bi-arrow-up-right"></i>
                 </a>
+                {% endif %}
                 {% if user.is_hr %}
                 <a class="quick-action" href="{% url 'attendance:correction_queue' %}">
                     <span class="quick-action-icon bg-orange"><i class="bi bi-inbox"></i></span>
                     <span><strong>Kiểm tra yêu cầu</strong><small>Xem các yêu cầu cần HR phê duyệt</small></span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+                {% endif %}
+                {% if user.is_hr and not employee %}
+                <a class="quick-action" href="{% url 'attendance:manage' %}">
+                    <span class="quick-action-icon bg-blue"><i class="bi bi-table"></i></span>
+                    <span><strong>Bảng chấm công</strong><small>Theo dõi chấm công theo ngày</small></span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <a class="quick-action" href="{% url 'reports:monthly' %}">
+                    <span class="quick-action-icon bg-green"><i class="bi bi-bar-chart-line-fill"></i></span>
+                    <span><strong>Báo cáo tháng</strong><small>Tổng hợp giờ công và nghỉ phép</small></span>
                     <i class="bi bi-arrow-up-right"></i>
                 </a>
                 {% endif %}
@@ -102,15 +116,35 @@
     <div class="col-xl-5">
         <section class="app-card h-100 attendance-summary">
             <div class="section-heading">
-                <div><p class="eyebrow">HÔM NAY</p><h2>Trạng thái chấm công</h2></div>
-                <i class="bi bi-clock heading-icon"></i>
+                <div><p class="eyebrow">HÔM NAY</p>
+                    <h2>{% if employee or not user.is_hr %}Trạng thái chấm công{% else %}Việc cần xử lý{% endif %}</h2></div>
+                <i class="bi {% if employee or not user.is_hr %}bi-clock{% else %}bi-inbox{% endif %} heading-icon"></i>
             </div>
             {% if not employee %}
-            <div class="status-empty">
-                <div class="status-empty-icon"><i class="bi bi-person-x"></i></div>
-                <h3>Chưa gắn hồ sơ nhân viên</h3>
-                <p>Tài khoản này chưa liên kết với hồ sơ nhân viên nên không có dữ liệu chấm công.</p>
-            </div>
+                {% if user.is_hr %}
+                <div class="attendance-state">
+                    <div class="attendance-times">
+                        <div>
+                            <span>Chờ duyệt sửa</span>
+                            <strong>{{ metrics_company.pending_corrections }}</strong>
+                        </div>
+                        <div>
+                            <span>Đơn chờ duyệt</span>
+                            <strong>{{ metrics_company.pending_leave }}</strong>
+                        </div>
+                    </div>
+                    <div class="attendance-state-footer">
+                        <span class="status-badge status-pending"><i class="bi bi-circle-fill"></i>Cần xử lý</span>
+                        <a class="btn btn-sm btn-light border" href="{% url 'attendance:correction_queue' %}">Mở hàng đợi</a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="status-empty">
+                    <div class="status-empty-icon"><i class="bi bi-person-x"></i></div>
+                    <h3>Chưa gắn hồ sơ nhân viên</h3>
+                    <p>Tài khoản này chưa liên kết với hồ sơ nhân viên nên không có dữ liệu chấm công.</p>
+                </div>
+                {% endif %}
             {% elif today_record %}
             <div class="attendance-state">
                 <div class="attendance-times">
